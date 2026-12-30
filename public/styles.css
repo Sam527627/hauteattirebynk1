@@ -599,3 +599,8 @@ body.festive .link-u::after{background:var(--rani)}
 .dw-grid{padding-bottom:56px}
 .dw-arch{width:min(100%,380px);aspect-ratio:4/4.9}
 .dw-eyebrow{margin-bottom:12px}
+
+/* ===== Winter Edit ===== */
+body.festive{--rani:#6d1f33;--gold:#b9a27a;--gold-soft:#e6dccb;--cream:#f8f5f0;--paper:#f8f5f0;--shade:#efeae2;--line:#e2dbd0;--jade:#e6dccb;--jade-deep:#6d1f33}
+body.festive .hero-txt,body.festive .panel.b,body.festive .ok{background:#efeae2}
+.dw-hero,.dw-gift-in{background:linear-gradient(150deg,#14213a,#3a1626)}

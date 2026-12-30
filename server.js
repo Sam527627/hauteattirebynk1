@@ -31,7 +31,7 @@ const extras = new Map(); // per-session: promo code, gift wrap, gift message
 
 /* ---- Diwali Festive Edit settings (change here, push, done) ---- */
 const FESTIVE = {
-  name: 'Diwali Week', diwaliDate: '2026-11-08',
+  name: 'Winter Edit', diwaliDate: '2026-11-08',
   code: 'DIWALI15', percent: 15, minSpend: 2999, expires: '2026-11-14T23:59:59+05:30',
   giftWrap: 199
 };
@@ -148,7 +148,7 @@ function whatsappLink(order) {
     ...order.items.map(i => `• ${i.name} — size ${i.size} × ${i.qty} — ${rupees(i.lineTotal)}`),
     ``,
     `Subtotal: ${rupees(order.subtotal)}`,
-    order.discount ? `Diwali offer (${order.codeApplied}): −${rupees(order.discount)}` : '',
+    order.discount ? `Offer (${order.codeApplied}): −${rupees(order.discount)}` : '',
     order.giftWrap ? `Gift wrap: ${rupees(order.giftWrap)}` : '',
     order.giftMessage ? `Card message: "${order.giftMessage}"` : '',
     `Shipping: ${order.shipping ? rupees(order.shipping) : 'Free'}`,
@@ -183,7 +183,9 @@ async function api(req, res, url) {
     const q = (url.searchParams.get('q') || '').trim().toLowerCase();
     const category = url.searchParams.get('category');
     const occasion = url.searchParams.get('occasion');
-    if (occasion) list = list.filter(p => (p.occasions || []).includes(occasion));
+    const WINTER = ['HA-27','HA-25','HA-24','HA-29','HA-17','HA-16','HA-18','HA-19','HA-20','HA-22','HA-23'];
+    if (occasion === 'winter') list = list.filter(p => WINTER.includes(p.id) || (p.occasions || []).includes('winter'));
+    else if (occasion) list = list.filter(p => (p.occasions || []).includes(occasion));
     if (url.searchParams.get('festive')) list = list.filter(p => p.festive);
     const sort = url.searchParams.get('sort');
     if (q) list = list.filter(p => (p.name + ' ' + p.description + ' ' + p.categoryLabel + ' ' + (p.colours || '')).toLowerCase().includes(q));

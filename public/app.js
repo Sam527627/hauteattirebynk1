@@ -110,7 +110,7 @@ function skeletonGrid(n = 8) {
 async function buildNav() {
   const { categories } = await api('/categories');
   document.getElementById('navList').innerHTML =
-    `<li><a href="#/occasion/diwali" class="fest-link">Diwali Week</a></li><li><a href="#/occasion/shaadi">Shaadi Edit</a></li><li><a href="#/shop">New in</a></li>` +
+    `<li><a href="#/occasion/winter" class="fest-link">Winter Edit</a></li><li><a href="#/occasion/shaadi">Shaadi Edit</a></li><li><a href="#/shop">New in</a></li>` +
     categories.map(c => `<li><a href="#/shop/${c.slug}">${esc(c.label)}</a></li>`).join('') +
     `<li><a href="#/help/sizing">Size guide</a></li><li><a href="#/help/ordering">How to order</a></li>`;
 }
@@ -119,6 +119,7 @@ function buildPromo() {
   const f = state.config.festive;
   const msgs = [
     ...(f && f.live ? [`Shubh Diwali — ${f.percent}% off sitewide this week`, `Applied automatically in your bag · ends ${new Date(f.expires).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}`] : []),
+    'The Winter & Wedding Edit is here',
     'Free shipping on orders over ₹2,499',
     'Order over WhatsApp — we confirm within the hour',
     'Every product cut in a small run',
@@ -150,7 +151,7 @@ function shippingBar(c) {
 /* ---------- festive: totals rows, code + gift wrap ---------- */
 function totalRows(c) {
   return `<div class="row"><span>Subtotal</span><span>${rupees(c.subtotal)}</span></div>
-    ${c.discount ? `<div class="row fest"><span>Diwali offer · ${Math.round(c.discount * 100 / c.subtotal)}% off</span><span>−${rupees(c.discount)}</span></div>` : ''}
+    ${c.discount ? `<div class="row fest"><span>Offer · ${Math.round(c.discount * 100 / c.subtotal)}% off</span><span>−${rupees(c.discount)}</span></div>` : ''}
     ${c.giftWrap ? `<div class="row"><span>Gift wrap</span><span>${rupees(c.giftWrap)}</span></div>` : ''}
     <div class="row"><span>Shipping</span><span>${c.shipping ? rupees(c.shipping) : 'Free'}</span></div>`;
 }
@@ -160,12 +161,12 @@ function extrasHtml(c) {
   if (!f) return '';
   const codeBox = f.live ? `
     <div class="code-box">
-      <label for="codeInput">Festive code</label>
+      <label for="codeInput">Promo code</label>
       <div class="code-row">
         <input id="codeInput" placeholder="${esc(f.code)}" value="${esc(c.auto ? '' : c.codeApplied || '')}" autocomplete="off" autocapitalize="characters">
         <button type="button" id="applyCode">${c.codeApplied && !c.auto ? 'Remove' : 'Apply'}</button>
       </div>
-      <p class="code-msg ${c.codeApplied ? 'good' : ''}" id="codeMsg">${c.codeApplied ? `${c.auto ? 'Diwali offer applied automatically — ' : ''}you saved ${rupees(c.discount)}.` : esc(c.codeNote || `Diwali week: ${f.percent}% off sitewide.`)}</p>
+      <p class="code-msg ${c.codeApplied ? 'good' : ''}" id="codeMsg">${c.codeApplied ? `${c.auto ? 'Offer applied automatically — ' : ''}you saved ${rupees(c.discount)}.` : esc(c.codeNote || `Diwali week: ${f.percent}% off sitewide.`)}</p>
     </div>` : '';
   return `<div class="extras">${codeBox}
     <label class="gift"><input type="checkbox" id="giftToggle" ${c.giftWrap ? 'checked' : ''}>
@@ -188,7 +189,7 @@ document.addEventListener('click', async e => {
     const removing = state.cart && state.cart.codeApplied && !state.cart.auto;
     try {
       const c = await setExtras({ code: removing ? '' : input.value });
-      toast(removing ? 'Code removed' : c.codeApplied ? 'Festive code applied' : 'Code saved — it applies once your bag qualifies');
+      toast(removing ? 'Code removed' : c.codeApplied ? 'Promo code applied' : 'Code saved — it applies once your bag qualifies');
       if (location.hash.startsWith('#/cart')) viewCart();
     } catch (err) {
       const m = document.getElementById('codeMsg');
@@ -281,10 +282,8 @@ addEventListener('scroll', () => mast.classList.toggle('stuck', scrollY > 90), {
 
 /* ---------- views ---------- */
 const OCCASIONS = {
-  navratri: { label: 'Navratri', line: 'Nine nights, nine colours — bandhani and tissue that move with the dance.' },
-  'karwa-chauth': { label: 'Karwa Chauth', line: 'Reds, maroons and rust, finished for a long evening of waiting for the moon.' },
-  diwali: { label: 'Diwali', line: 'Sequins, brocade and organza for the night the whole house is lit.' },
-  gifting: { label: 'Diwali gifting', line: 'Pieces under ₹5,500 that wrap beautifully — add gift wrap and a handwritten card in your bag.' },
+  winter: { label: 'Winter Edit', line: 'Velvet, brocade and shawl dupattas for cold evenings and warm rooms.' },
+  gifting: { label: 'Gifting', line: 'Pieces that wrap beautifully — add gift wrap and a handwritten card in your bag.' },
   shaadi: { label: 'The Shaadi Edit', line: 'Sangeet, mehendi, reception — sequins, brocade and tissue for the whole wedding season.' }
 };
 const diya = `<svg viewBox="0 0 40 40" class="diya"><path class="flame" d="M20 4c3 5 5 8 0 14-5-6-3-9 0-14z"/><path class="bowl" d="M4 24h32c0 8-7 13-16 13S4 32 4 24z"/><path class="rim" d="M4 24h32" /></svg>`;
@@ -307,7 +306,7 @@ async function viewOccasion(slug) {
   app.innerHTML = `
     ${backLink('Home', '#/')}
     <section style="padding-top:12px"><div class="wrap">
-      <p class="eyebrow">The Festive Edit</p>
+      <p class="eyebrow">The Winter Edit</p>
       <div class="head"><h1>${esc(o.label)}</h1><span class="meta">${total} ${total === 1 ? 'product' : 'products'}</span></div>
       <p class="occ-line">${esc(o.line)}</p>
       <div class="filters">
@@ -323,54 +322,45 @@ async function viewHome() {
   const [{ products }, { categories }] = await Promise.all([api('/products'), api('/categories')]);
   const f = state.config.festive;
   const by = slug => products.find(p => p.slug === slug);
-  const hero = by('sona-crushed-tissue-anarkali-set') || products[0];
-  const spot = by('black-gold-brocade-hem-anarkali') || products[1] || hero;
-  const diwali = products.filter(p => (p.occasions || []).includes('diwali') && p.id !== hero.id)
-    .sort((x, y) => (y.festive ? 1 : 0) - (x.festive ? 1 : 0)).slice(0, 8);
+  const hero = products.find(p => p.id === 'HA-27') || products[0];
+  const spot = products.find(p => p.id === 'HA-25') || products[1] || hero;
+  const { products: winterAll } = await api('/products?occasion=winter');
+  const winter = winterAll.filter(p => p.id !== hero.id).slice(0, 8);
   const shaadi = products.filter(p => (p.occasions || []).includes('shaadi')).slice(0, 8);
   const newIn = products.filter(p => p.badge === 'New').slice(0, 8);
   const endDate = f ? new Date(f.expires).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' }) : '';
-  const tiles = ['diwali', 'gifting', 'shaadi'].map(k => {
-    const list = products.filter(x => (x.occasions || []).includes(k));
-    const pick = products.find(x => x.id === { diwali: 'HA-17', gifting: 'HA-16', shaadi: 'HA-28' }[k]) || list[0];
+  const tiles = ['winter', 'gifting', 'shaadi'].map(k => {
+    const list = k === 'winter' ? winterAll : products.filter(x => (x.occasions || []).includes(k));
+    const pick = products.find(x => x.id === { winter: 'HA-24', gifting: 'HA-16', shaadi: 'HA-28' }[k]) || list[0];
     return list.length ? { k, v: OCCASIONS[k], p: pick, n: list.length } : null;
   }).filter(Boolean);
 
   app.innerHTML = `
     <section class="dw-hero">
-      <div class="dw-bg">${rangoli}<div class="embers">${embers}</div></div>
-      <div class="lanterns" aria-hidden="true">
-        ${lantern(46, 50, 5.5, 0.8)}${lantern(55, 110, 6.5, 1)}${lantern(70, 70, 6, 0.85)}${lantern(95, 120, 5, 0.9)}
-      </div>
       <div class="wrap dw-grid">
         <div class="dw-copy">
-          <p class="dw-eyebrow">Shubh Diwali · Diwali Week 2026</p>
-          <h1>Light up<br><em>every evening</em></h1>
-          <p class="dw-sub">Crushed tissue, brocade and hand-finished organza — cut in small runs in Delhi for the festival of lights. This week only.</p>
-          <div class="dw-offer">
-            <div class="medal"><b>${f ? f.percent : 15}%</b><span>OFF</span></div>
-            <p><strong>Sitewide, no code needed.</strong><br>Applied automatically in your bag · ends ${endDate}</p>
-          </div>
-          <div class="cta-row"><a class="btn gold" href="#/occasion/diwali">Shop Diwali Week</a><a class="link-u light" href="#/occasion/shaadi">The Shaadi Edit</a></div>
+          <p class="dw-eyebrow">The Winter &amp; Wedding Edit</p>
+          <h1>Dressed for<br><em>long winter nights</em></h1>
+          <p class="dw-sub">Velvet, brocade and embroidered shawls for wedding season, cut in small runs in Delhi.</p>
+          <div class="cta-row"><a class="btn gold" href="#/occasion/winter">Shop the Winter Edit</a><a class="link-u light" href="#/occasion/shaadi">The Shaadi Edit</a></div>
         </div>
         <a class="dw-arch" href="#/product/${hero.slug}">
           <img src="${hero.image}" alt="${esc(hero.name)}">
-          <span class="dw-cap"><em>${esc(hero.name)}</em>${rupees(hero.price - dwOff(hero))} <s>${rupees(hero.price)}</s></span>
+          <span class="dw-cap"><em>${esc(hero.name)}</em>${priceHtml(hero)}</span>
         </a>
       </div>
-      <div class="dw-diyas" id="dwDiyas" aria-hidden="true">${diya.repeat(11)}</div>
     </section>
 
     <section class="dw-picks">
       <div class="wrap">
-        <div class="head reveal"><h2>Diwali Week picks</h2><a class="meta" href="#/occasion/diwali">See all ${products.filter(p => (p.occasions || []).includes('diwali')).length}</a></div>
-        <div class="grid stagger">${diwali.map(cardHtml).join('')}</div>
+        <div class="head reveal"><h2>Winter picks</h2><a class="meta" href="#/occasion/winter">See all ${winterAll.length}</a></div>
+        <div class="grid stagger">${winter.map(cardHtml).join('')}</div>
       </div>
     </section>
 
     <section style="padding-top:0">
       <div class="wrap">
-        <div class="head reveal"><h2>Shop the celebration</h2><span class="meta">Three ways to dress for it</span></div>
+        <div class="head reveal"><h2>Shop the season</h2><span class="meta">Three ways to dress for it</span></div>
         <div class="occ occ3 stagger">
           ${tiles.map(({ k, v, p, n }) => `<a class="occ-tile" href="#/occasion/${k}">
             <img src="${p.image}" alt="${esc(v.label)}" loading="lazy">
@@ -382,7 +372,7 @@ async function viewHome() {
     <section class="dw-gift">
       <div class="wrap"><div class="dw-gift-in reveal">
         <div class="dw-gift-txt">
-          <p class="dw-eyebrow">Diwali gifting</p>
+          <p class="dw-eyebrow">Winter gifting</p>
           <h2>Wrapped like it matters</h2>
           <p>Add gift wrap in your bag for ${rupees(f ? f.giftWrap : 199)} and write a message — we put it on a handwritten card and ship it straight to them.</p>
           <div class="cta-row"><a class="btn gold" href="#/occasion/gifting">Shop gifts</a><a class="link-u light" href="#/cart">Open my bag</a></div>
@@ -398,7 +388,7 @@ async function viewHome() {
           <p class="eyebrow">Spotlight</p>
           <h2>${esc(spot.name)}</h2>
           <p>${esc(spot.description)}</p>
-          <p class="spot-price">${rupees(spot.price - dwOff(spot))} <s>${rupees(spot.price)}</s></p>
+          <p class="spot-price">${priceHtml(spot)}</p>
           <a class="btn rani" href="#/product/${spot.slug}" style="max-width:260px">View product</a>
         </div>
       </div></div>
